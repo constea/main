@@ -1,0 +1,116 @@
+% Пример: все шапки из «Альбома бланков документов».
+% Компилировать: xelatex example.tex  (или lualatex)
+\documentclass[a4paper]{article}
+\usepackage[top=2cm,bottom=2cm,left=3cm,right=1cm,headsep=.6cm]{geometry} % поля по ГОСТ, как в альбоме
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\usepackage{petrocollege}
+\usepackage{fancyhdr}
+
+% подпись образца в колонтитуле (только для демонстрации)
+\pagestyle{fancy}\fancyhf{}
+\renewcommand\headrulewidth{0pt}
+\fancyhead[R]{\small\bfseries\itshape\rightmark}
+\fancyhead[C]{\small\thepage}
+\newcommand\sample[1]{\clearpage\markright{#1}}
+
+% основной текст документов -- 13 pt
+\AtBeginDocument{\fontsize{13}{15}\selectfont}
+\setlength\parindent{1.25cm}
+\newcommand\filler{Текст текст текст текст текст текст текст текст текст
+  текст текст текст текст текст текст текст текст текст текст текст текст
+  текст текст текст текст текст текст текст текст текст текст.\par}
+
+\begin{document}
+
+\sample{Эмблема колледжа (чистый TikZ)}
+\begin{center}
+  \PKlogo[9cm]\par\bigskip
+  \PKlogo[4cm]\quad\PKlogo[2.5cm]\quad\PKlogo\quad\PKlogo[1cm]
+\end{center}
+
+\sample{Общий бланк продольный (с эмблемой)}
+\PKlongblank
+
+\sample{Общий бланк продольный (без эмблемы)}
+\PKlongblank[logo=false]
+
+\sample{Общий бланк угловой (с эмблемой)}
+\PKcornerblank
+
+\sample{Общий бланк угловой (без эмблемы)}
+\PKcornerblank[logo=false]
+
+\sample{Макет общего бланка структурного подразделения}
+\PKcornerblank[logo=false, unit={Наименование структурного\\подразделения}]
+
+\sample{Бланк приказа}
+\PKprikaz
+
+\sample{Макет приказа}
+\PKprikaz[date={26.10.2026}, number={145-од}]
+\vspace{1.4em}
+{\centering\bfseries Заголовок к тексту\par}
+\vspace{1em}
+\filler
+\noindent\textbf{ПРИКАЗЫВАЮ:}\par
+1.~\filler
+2.~\filler
+\vspace{1.5em}
+\noindent Должность\hfill И.О.~Фамилия
+
+\sample{Бланк распоряжения}
+\PKrasporyazhenie
+
+\sample{Образец бланка распоряжения должностного лица}
+\PKrasporyazhenie[position={ЗАМЕСТИТЕЛЬ ДИРЕКТОРА\\ПО УЧЕБНО-ВОСПИТАТЕЛЬНОЙ РАБОТЕ}]
+
+\sample{Макет распоряжения должностного лица}
+\PKrasporyazhenie[position={НАИМЕНОВАНИЕ ДОЛЖНОСТИ}]
+
+\sample{Образец бланка распоряжения руководителя структурного подразделения}
+\PKrasporyazhenie[unit={ОТДЕЛЕНИЕ КРЕАТИВНЫХ ИНДУСТРИЙ}]
+
+\sample{Бланк протокола}
+\PKprotokol
+
+\sample{Бланк акта}
+\PKakt
+
+\sample{Бланк письма угловой}
+\PKcornerletter
+
+\sample{Макет письма на угловом бланке}
+\PKcornerletter[addressee={Адресат}]
+
+\sample{Бланк письма продольный}
+\PKlongletter
+
+\sample{Макет письма на продольном бланке}
+\PKlongletter[addressee={Адресат}]
+\vspace{1em}
+\noindent Заголовок к тексту\par
+\vspace{1em}
+{\centering Текст вступительного обращения\par}
+\vspace{1em}
+\filler
+
+\sample{Бланк письма для зарубежных корреспондентов}
+\PKforeignletter
+
+\sample{Бланк письма директора}
+\PKdirectorletter
+
+\sample{Макет письма директора}
+\PKdirectorletter[addressee={Адресат}]
+
+\sample{Образец бланка резолюции на листе формата А4}
+\PKresolution
+
+\sample{Макет бланка резолюции на листе формата А4}
+\PKresolution[position={НАИМЕНОВАНИЕ ДОЛЖНОСТИ}]
+
+\sample{Образец бланка резолюции на листе формата А5}
+\PKresolution[a5]
+
+\end{document}
