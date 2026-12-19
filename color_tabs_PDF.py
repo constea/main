@@ -2,6 +2,9 @@
 
 Установка:  pip install pymupdf
 """
+
+import colorsys
+
 import pymupdf
 
 # ---------- настройки ----------
@@ -18,25 +21,30 @@ TABS = {
 SIDE = "left"  # "left" или "right"
 
 COLORS = [
-    "#DCCBA8",  # песочный
-    "#AFC1CF",  # пыльно-голубой
-    "#DDB8AA",  # пыльная роза
-    "#B5C4A9",  # шалфей
-    "#C5BAD0",  # серо-лиловый
-    "#CBC5BC",  # тёплый серый
-    "#A5C0BA",  # серо-бирюзовый
+    "#D8C192",  # песочный
+    "#AAC9DF",  # пыльно-голубой
+    "#E8B7AF",  # пыльная роза
+    "#B5CDA9",  # шалфей
+    "#CBBDDD",  # серо-лиловый
+    "#C9C3BC",  # тёплый серый
+    "#A2CECC",  # серо-бирюзовый
 ]
-TEXT_COLOR = "#33312E"
 
 # размеры в долях страницы, сняты с образца
-TAB_WIDTH = 0.063
-TAB_HEIGHT = 0.138
-TOP_MARGIN = 0.084
+TAB_WIDTH = 0.03
+TAB_HEIGHT = 0.1
+TOP_MARGIN = 0.1
 # -------------------------------
 
 
 def rgb(hex_color):
     return tuple(c / 255 for c in bytes.fromhex(hex_color.lstrip("#")))
+
+
+def ink(color):
+    """Цвет текста: тёмный тон того же оттенка, что и язычок."""
+    hue, _, saturation = colorsys.rgb_to_hls(*color)
+    return colorsys.hls_to_rgb(hue, 0.2, min(saturation * 1.2, 0.45))
 
 
 def parse_pages(key):
@@ -67,17 +75,19 @@ def wrap(words, font, size, width):
 
 
 def draw_tab(page, rect, label, color, font, side):
-    page.draw_rect(rect, color=None, fill=rgb(color))
+    fill = rgb(color)
+    # внешний край уходит за страницу, поэтому скруглены только внутренние углы
+    bleed = (-rect.width, 0, 0, 0) if side == "left" else (0, 0, rect.width, 0)
+    page.draw_rect(rect + bleed, color=None, fill=fill, radius=0.15)
 
     words = label.split()
     if not words:
         return
-    pad = rect.width * 0.08
     # текст повёрнут: строка идёт вдоль высоты язычка, строки копятся по ширине
-    length, depth = rect.height - 2 * pad, rect.width - 2 * pad
+    length, depth = rect.height * 0.86, rect.width * 0.84
 
     # кегль: самое длинное слово входит в высоту язычка, все строки - в ширину
-    size = min(rect.width * 0.35, length / max(font.text_length(w, 1) for w in words))
+    size = min(rect.width * 0.48, length / max(font.text_length(w, 1) for w in words))
     while len(lines := wrap(words, font, size, length)) * size * 1.15 > depth:
         size *= 0.95
 
@@ -89,7 +99,7 @@ def draw_tab(page, rect, label, color, font, side):
         x = center_x + sign * size * (0.93 + 1.15 * (i - len(lines) / 2))
         y = center_y + sign * font.text_length(line, size) / 2
         page.insert_text((x, y), line, fontsize=size, fontname="tabs",
-                         rotate=rotate, color=rgb(TEXT_COLOR))
+                         rotate=rotate, color=ink(fill))
 
 
 def add_tabs(input_pdf, output_pdf, tabs, side="left", colors=COLORS):
@@ -121,7 +131,8 @@ def add_tabs(input_pdf, output_pdf, tabs, side="left", colors=COLORS):
             for label in labels:
                 i = order[label]
                 y = h * (TOP_MARGIN + i * step)
-                rect = pymupdf.Rect(x, y, x + w * TAB_WIDTH, y + h * step)
+                # 0.97: узкий просвет между соседними язычками
+                rect = pymupdf.Rect(x, y, x + w * TAB_WIDTH, y + h * step * 0.97)
                 draw_tab(page, rect, label, colors[i % len(colors)], font, side)
 
         doc.save(output_pdf, garbage=3, deflate=True)
