@@ -1,6 +1,6 @@
 LATEX_STYLE_PRESET
 
-ENGINE = pdflatex
+ENGINE = xelatex
 
 DOCUMENT_CLASS = article
 DOCUMENT_FONT_SIZE = 12pt
@@ -16,15 +16,25 @@ MARGINS:
   TOP = 20mm
   BOTTOM = 15mm
 
-RUSSIAN_SUPPORT:
-  FONT_ENCODING = T2A
-  INPUT_ENCODING = utf8
+LANGUAGE_SUPPORT:
+  ENCODING = utf8
   LANGUAGE = russian
+  SECONDARY_LANGUAGE = english
+  PACKAGE = polyglossia
+
+FONTS:
+  PACKAGE = fontspec
+  MAIN_FONT = CMU Serif
+  SANS_FONT = CMU Sans Serif
+  MONO_FONT = CMU Typewriter Text
+  CYRILLIC_FONT = CMU Serif
+  CYRILLIC_SANS_FONT = CMU Sans Serif
+  CYRILLIC_MONO_FONT = CMU Typewriter Text
 
 REQUIRED_PACKAGES:
-  fontenc[T2A]
-  inputenc[utf8]
-  babel[russian]
+  geometry
+  fontspec
+  polyglossia
   fancyhdr
 
 PAGE_STYLE:
@@ -33,18 +43,25 @@ PAGE_STYLE:
   HEADER = empty
   FOOTER = empty
   RIGHT_HEADER = page_number
+  HEADER_RULE_WIDTH = 0pt
+  FOOTER_RULE_WIDTH = 0pt
+  HEADER_HEIGHT = 15pt
 
 DOCUMENT_TITLE:
   MAKE_TITLE = false
   STYLE = \bfseries \LARGE
-  RENDER = {STYLE}{TITLE}
+  RENDER = {STYLE TITLE}
 
 GENERATION_RULES:
-  - Use pdflatex-compatible syntax only.
-  - Do not use fontspec.
-  - Do not use polyglossia.
-  - Do not use XeLaTeX-specific commands.
+  - Use XeLaTeX-compatible syntax.
+  - Use native Unicode characters.
+  - Use fontspec for font configuration.
+  - Use polyglossia for language configuration.
+  - Do not use inputenc.
+  - Do not use fontenc.
+  - Do not use babel alongside polyglossia.
   - Do not use \maketitle.
   - Render the document title manually.
-  - Use the defined accent colors when stylistically appropriate.
+  - Use accent colors only if explicitly defined.
   - Preserve the specified page dimensions and margins.
+  - Compile using XeLaTeX.
